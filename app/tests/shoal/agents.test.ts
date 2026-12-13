@@ -387,7 +387,7 @@ describe("runningJobs", () => {
       on("ada/a#1", "working", 60_000),
       on("ada/b#2", "waiting", 40 * 60_000),
     ];
-    expect([...runningJobs(sessions, ws, now)].sort()).toEqual([
+    expect([...runningJobs(sessions, ws, now).keys()].sort()).toEqual([
       "ada-a-1",
       "ada-b-2",
     ]);
@@ -402,7 +402,7 @@ describe("runningJobs", () => {
         ],
         ws,
         now,
-      ),
+      ).keys(),
     ]).toEqual([]);
     // a session not bound to its task is still that job's by its folder; one elsewhere is no job's
     expect([
@@ -416,8 +416,8 @@ describe("runningJobs", () => {
         ],
         ws,
         now,
-      ),
+      ).keys(),
     ]).toEqual(["ada-a-1"]);
-    expect([...runningJobs(undefined, ws, now)]).toEqual([]);
+    expect([...runningJobs(undefined, ws, now).keys()]).toEqual([]);
   });
 });
