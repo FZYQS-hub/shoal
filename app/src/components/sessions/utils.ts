@@ -365,7 +365,7 @@ export const groupSessionsByTime = (
 export const buildCdResumeCommand = (
   projectDir: string,
   command: string,
-  windows = false,
+  windows: boolean,
 ) => {
   if (windows) {
     // PowerShell 也把弯单引号当作引号。-LiteralPath 让方括号等按原样匹配。
