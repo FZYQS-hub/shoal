@@ -420,4 +420,21 @@ describe("runningJobs", () => {
     ]).toEqual(["ada-a-1"]);
     expect([...runningJobs(undefined, ws, now).keys()]).toEqual([]);
   });
+
+  it("prefers a recent question to concurrent work but lets newer work supersede an old wait", () => {
+    const task = "ada/a#1";
+    const work = on(task, "working", 0);
+    const wait = on(task, "waiting", 60_000, { reason: "input" });
+    const old = on(task, "waiting", 40 * 60_000, {
+      session: "older",
+      reason: "permission",
+    });
+    const active = (...marks: SessionNow[]) =>
+      runningJobs(marks, ws, now).get("ada-a-1");
+    expect(active(work, wait, old)?.reason).toBe("input");
+    expect(active(old, wait, work)?.reason).toBe("input");
+    expect(active(old, work)?.state).toBe("working");
+    expect(active(work, old)?.state).toBe("working");
+    expect(active(old)?.reason).toBe("permission");
+  });
 });
